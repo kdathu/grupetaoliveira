@@ -52,6 +52,10 @@ button.primary:hover { border-color: var(--blue-dark); background: var(--blue-da
 #places-form .primary { width: 100%; }
 #status { margin: 12px 0 0; color: var(--muted); font-size: .87rem; }
 #status:empty { margin: 0; }
+.report { margin-top: 12px; }
+.report-link { display: inline-flex; min-height: 42px; align-items: center; padding: 7px 12px; border: 1px solid #c9d2df; border-radius: 3px; color: var(--blue-dark); font-weight: 680; text-decoration: none; }
+.report-link:hover { background: var(--blue-soft); }
+.report p { margin: 6px 0 0; color: var(--muted); font-size: .83rem; }
 #options:not(:empty) { margin-top: 12px; border-top: 1px solid var(--line); }
 .row { display: flex; justify-content: space-between; gap: 12px; align-items: center; width: 100%; padding-inline: 10px; text-align: left; color: var(--ink); border: 0; border-bottom: 1px solid var(--line); border-inline-start: 3px solid transparent; border-radius: 0; }
 .row[aria-pressed=true] { border-inline-start-color: var(--blue); background: var(--blue-soft); }
