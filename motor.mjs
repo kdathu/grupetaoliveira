@@ -132,13 +132,39 @@ export class Planner {
       });
     });
   }
+  fromRecording(places, missing) {
+    const result={places,unknown:[],missing,routes:[]};
+    if(new Set(places).size<3) return result;
+    let best;
+    for(const source of this.sources) {
+      const visits=places.map(name=>source.visits[name]);
+      if(!visits.every(list=>list.length)) continue;
+      const d=source.dist;
+      for(const first of visits[0]) {
+        const stops=[first];
+        for(const list of visits.slice(1)) {
+          const last=stops.at(-1), minIndex=bisect(d,d[last]+100,last+1);
+          const next=list[bisect(list,minIndex)];
+          if(next===undefined) break;
+          stops.push(next);
+        }
+        if(stops.length!==places.length) continue;
+        const length=d[stops.at(-1)]-d[first];
+        if(!best || length<best.length) best={stops,source,length};
+      }
+    }
+    if(!best) return result;
+    const {stops,source}=best;
+    const path=stops.slice(1).map((end,i)=>({source, start:stops[i], end, reverse:false}));
+    return {...result,missing:[],routes:[this.card(places,path)]};
+  }
   byPlaces(message) {
     const {places,unknown}=this.parse(message);
     if(Math.max(places.length,unknown.length)>24) throw new Error('Usa hasta 24 puntos de paso.');
     if(unknown.length || places.length<2) return {places,unknown,routes:[],missing:[]};
     const segments=places.slice(1).map((b,i)=>this.legs(places[i],b));
     const missing=segments.flatMap((variants,i)=>variants.length?[]:[`${places[i]} → ${places[i+1]}`]);
-    if(missing.length) return {places,unknown,missing,routes:[]};
+    if(missing.length) return this.fromRecording(places,missing);
     let states=segments[0].map(leg=>[cost(leg),[leg]]);
     for(let i=1;i<segments.length;i++) {
       const candidates=[];
@@ -158,7 +184,7 @@ export class Planner {
           if(known.size===3) break;
         }
       }
-      if(!candidates.length) return {places,unknown,routes:[],missing:[`${places[i]}: los tramos no enlazan en el mismo sitio.`]};
+      if(!candidates.length) return this.fromRecording(places,[`${places[i]}: los tramos no enlazan en el mismo sitio.`]);
       states=candidates;
     }
     const routes=[], seen=new Set();

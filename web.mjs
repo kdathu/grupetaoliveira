@@ -23,7 +23,7 @@ function ask(op,value) {
   });
 }
 function startWorker() {
-  worker=new Worker(new URL('./ruta-worker.mjs',import.meta.url),{type:'module'});
+  worker=new Worker(new URL('./ruta-worker.mjs?v=grabacion-1',import.meta.url),{type:'module'});
   worker.onmessage=({data:{id,result,error}})=>{
     const request=pending.get(id); pending.delete(id);
     if(error) request?.reject(new Error(error)); else request?.resolve(result);
@@ -76,7 +76,7 @@ form.onsubmit=async event=>{
 async function init() {
   clear();
   try {
-    const response=await fetch('./biblioteca.json');
+    const response=await fetch('./biblioteca.json',{cache:'no-cache'});
     if(!response.ok) throw new Error('No se ha podido abrir la biblioteca publicada.');
     const library=await response.json();
     startWorker(); await ask('load',library); ready=Boolean(library.sources.length);

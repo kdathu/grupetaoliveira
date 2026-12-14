@@ -1,4 +1,4 @@
-import {Planner} from './motor.mjs';
+import {Planner} from './motor.mjs?v=grabacion-1';
 
 let planner;
 self.onmessage = ({data:{id,op,value}}) => {
