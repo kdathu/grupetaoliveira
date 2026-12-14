@@ -1,0 +1,15 @@
+# Publicar únicamente la web y la biblioteca exportada.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/estilo.css
+!/biblioteca.json
+!/web.mjs
+!/motor.mjs
+!/gpx.mjs
+!/ruta-worker.mjs
+!/mapa.js
+!/perfil.js
+!/vendor/
+**/.DS_Store

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' https://tile.openstreetmap.org data:; style-src 'self'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Grupeta Oliveira · Crear GPX</title>
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="./estilo.css">
+  <script src="./vendor/leaflet/leaflet.js" defer></script>
+  <script src="./perfil.js" defer></script>
+  <script src="./mapa.js" defer></script>
+  <script src="./web.mjs" type="module"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="wordmark">
+        <svg viewBox="0 0 32 32" width="32" height="32" fill="none" aria-hidden="true"><path d="M4 23 12 9l5 8 4-6 7 12H4Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>
+        <span>Grupeta Oliveira</span>
+      </div>
+      <span class="topbar-label">Rutas</span>
+    </div>
+  </header>
+  <main class="page" id="crear-gpx">
+    <h1>Crear un GPX</h1>
+    <div class="layout">
+      <section class="panel" aria-labelledby="itinerary">
+        <h2 id="itinerary">Itinerario por puntos</h2>
+        <form id="places-form">
+          <label for="message">Pega el aviso de la grupeta</label>
+          <textarea id="message" placeholder="Domingo día 18, a las 9:30 h: Picaraña, Scala, Cortizo, Quintans, Urdilde, Martelo, San Xusto, Serra de Outes, Pino de Val (tramo libre) café, Noia, Vilacova, Aguasantas, Picaraña." rows="6" required></textarea>
+          <button class="primary" disabled>Construir GPX</button>
+        </form>
+        <p id="status" role="status">Cargando biblioteca…</p>
+        <div id="options" aria-label="Propuestas de ruta"></div>
+      </section>
+      <section class="panel review" aria-labelledby="review">
+        <h2 id="review">Revisar el trazado</h2>
+        <div id="preview"></div>
+        <template id="empty-preview">
+          <div class="empty">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true"><path d="m9 35 9-16 8 8 11-16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="35" r="3" fill="currentColor"/><circle cx="37" cy="11" r="3" fill="currentColor"/></svg>
+            <p>Aquí verás el mapa y el perfil de elevación.</p>
+          </div>
+        </template>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
