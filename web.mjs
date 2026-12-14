@@ -10,7 +10,6 @@ function el(tag, text, cls) {
 window.el=el; // El visor de elevación utiliza este constructor de elementos.
 const form=$('places-form'), options=$('options'), pane=$('preview'), status=$('status');
 const build=form.querySelector('button');
-const report=$('report'), reportLink=$('report-link');
 const format=new Intl.NumberFormat('es',{maximumFractionDigits:1});
 const km=n=>`${format.format(n)} km`;
 let ready=false, busy=false, worker, sequence=0;
@@ -38,7 +37,6 @@ function startWorker() {
 function updateButton() { build.disabled=!ready || busy; }
 function clear() {
   options.replaceChildren();
-  report.hidden=true; reportLink.removeAttribute('href');
   pane.replaceChildren($('empty-preview').content.cloneNode(true));
 }
 function download(route) {
@@ -65,29 +63,12 @@ function addRoute(route,index) {
   options.append(button);
   if(index===0) button.click();
 }
-function missingReport(points, links) {
-  const sections=[];
-  for(const [label, items] of [['Puntos no reconocidos', points], ['Enlaces no encontrados', links]]) {
-    const unique=[...new Set(items)];
-    if(!unique.length) continue;
-    // Un bloque de texto no interpreta menciones ni enlaces del aviso pegado.
-    const rows=unique.slice(0,12).map(item=>`- ${item.replace(/[\r\n`]/g,' ').slice(0,100)}`);
-    if(unique.length>rows.length) rows.push('- Hay más elementos. Añádelos aquí si es necesario.');
-    sections.push(`**${label}**\n\n\`\`\`text\n${rows.join('\n')}\n\`\`\``);
-  }
-  if(!sections.length) return;
-  reportLink.textContent=points.length && links.length?'Avisar de puntos o enlaces faltantes':points.length?'Avisar de puntos faltantes':'Avisar de enlaces faltantes';
-  const query=new URLSearchParams({title:reportLink.textContent, body:sections.join('\n\n')});
-  reportLink.href=`https://github.com/kdathu/grupetaoliveira/issues/new?${query}`;
-  report.hidden=false;
-}
 form.onsubmit=async event=>{
   event.preventDefault(); if(busy || !ready) return;
   busy=true; updateButton(); clear(); status.textContent='Comprobando el itinerario…';
   try {
     const {routes,missing,unknown}=await ask('places',$('message').value);
     status.textContent=unknown.length?`Puntos no reconocidos: ${unknown.join(', ')}.`:missing.length?`Sin enlace: ${missing.join('; ')}.`:routes.length===1?'1 variante disponible.':routes.length?`${routes.length} variantes disponibles.`:'Indica al menos dos nombres de la biblioteca.';
-    if(!routes.length) missingReport(unknown,missing);
     routes.forEach(addRoute);
   } catch(e) {status.textContent=e.message;}
   finally {busy=false; updateButton();}
