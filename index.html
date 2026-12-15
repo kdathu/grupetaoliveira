@@ -7,11 +7,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' https://tile.openstreetmap.org data:; style-src 'self'; script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Grupeta Oliveira · Crear GPX</title>
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="./estilo.css">
+  <link rel="stylesheet" href="./estilo.css?v=distancia-1">
   <script src="./vendor/leaflet/leaflet.js" defer></script>
   <script src="./perfil.js" defer></script>
   <script src="./mapa.js" defer></script>
-  <script src="./web.mjs?v=grabacion-1" type="module"></script>
+  <script src="./web.mjs?v=distancia-1" type="module"></script>
 </head>
 <body>
   <header class="topbar">
@@ -26,13 +26,28 @@
   <main class="page" id="crear-gpx">
     <h1>Crear un GPX</h1>
     <div class="layout">
-      <section class="panel" aria-labelledby="itinerary">
-        <h2 id="itinerary">Itinerario por puntos</h2>
-        <form id="places-form">
-          <label for="message">Pega el aviso de la grupeta</label>
-          <textarea id="message" placeholder="Domingo día 18, a las 9:30 h: Picaraña, Scala, Cortizo, Quintans, Urdilde, Martelo, San Xusto, Serra de Outes, Pino de Val (tramo libre) café, Noia, Vilacova, Aguasantas, Picaraña." rows="6" required></textarea>
-          <button class="primary" disabled>Construir GPX</button>
-        </form>
+      <section class="panel" aria-label="Opciones para crear el GPX">
+        <div class="route-modes" role="group" aria-label="Modo de generación">
+          <button type="button" aria-controls="places-mode" aria-pressed="true">Por puntos</button>
+          <button type="button" aria-controls="distance-mode" aria-pressed="false">Por distancia</button>
+        </div>
+        <div id="places-mode">
+          <h2>Itinerario por puntos</h2>
+          <form id="places-form">
+            <label for="message">Pega el aviso de la grupeta</label>
+            <textarea id="message" placeholder="Domingo día 18, a las 9:30 h: Picaraña, Scala, Cortizo, Quintans, Urdilde, Martelo, San Xusto, Serra de Outes, Pino de Val (tramo libre) café, Noia, Vilacova, Aguasantas, Picaraña." rows="6" required></textarea>
+            <button class="primary" disabled>Construir GPX</button>
+          </form>
+        </div>
+        <div id="distance-mode" hidden>
+          <h2>Circuito por distancia</h2>
+          <p class="quiet">Salida y llegada en A Picaraña. Se puede volver por la misma carretera en sentido contrario, pero no repetirla en el mismo sentido.</p>
+          <form id="distance-form">
+            <label for="km">Distancia objetivo (km)</label>
+            <input id="km" type="number" min="5" max="400" step="1" value="100" required>
+            <button class="primary" disabled>Generar track</button>
+          </form>
+        </div>
         <p id="status" role="status">Cargando biblioteca…</p>
         <div id="options" aria-label="Propuestas de ruta"></div>
       </section>

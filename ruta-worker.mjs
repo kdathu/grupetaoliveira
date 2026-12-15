@@ -10,6 +10,7 @@ self.onmessage = ({data:{id,op,value}}) => {
         result = true;
         break;
       case 'places': result = planner.byPlaces(value); break;
+      case 'distance': result = planner.byDistance(value); break;
       default: throw new Error('Operación no disponible.');
     }
     self.postMessage({id,result});

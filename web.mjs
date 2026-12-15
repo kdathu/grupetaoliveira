@@ -10,9 +10,12 @@ function el(tag, text, cls) {
 window.el=el; // El visor de elevación utiliza este constructor de elementos.
 const form=$('places-form'), options=$('options'), pane=$('preview'), status=$('status');
 const build=form.querySelector('button');
+const distanceForm=$('distance-form'), distanceInput=$('km'), generate=distanceForm.querySelector('button');
+const modes=[...document.querySelectorAll('.route-modes button')];
 const format=new Intl.NumberFormat('es',{maximumFractionDigits:1});
 const km=n=>`${format.format(n)} km`;
-let ready=false, busy=false, worker, sequence=0;
+let ready=false, busy=false, worker, sequence=0, mode=0;
+let target=null, circuits=[], nextCircuit=0;
 const pending=new Map();
 function ask(op,value) {
   const id=++sequence;
@@ -23,7 +26,7 @@ function ask(op,value) {
   });
 }
 function startWorker() {
-  worker=new Worker(new URL('./ruta-worker.mjs?v=grabacion-1',import.meta.url),{type:'module'});
+  worker=new Worker(new URL('./ruta-worker.mjs?v=distancia-1',import.meta.url),{type:'module'});
   worker.onmessage=({data:{id,result,error}})=>{
     const request=pending.get(id); pending.delete(id);
     if(error) request?.reject(new Error(error)); else request?.resolve(result);
@@ -34,7 +37,26 @@ function startWorker() {
     pending.clear(); ready=false; updateButton(); status.textContent=error.message;
   };
 }
-function updateButton() { build.disabled=!ready || busy; }
+function updateButton() {
+  const sameTarget=distanceInput.valueAsNumber===target;
+  const exhausted=sameTarget && nextCircuit>=circuits.length;
+  build.disabled=!ready || busy;
+  generate.disabled=!ready || busy || exhausted;
+  generate.textContent=exhausted?'Sin más alternativas':sameTarget && nextCircuit?'Generar otro track':'Generar track';
+  distanceInput.disabled=busy;
+  modes.forEach(button=>button.disabled=busy);
+}
+distanceInput.oninput=updateButton;
+for(const [i,button] of modes.entries()) button.onclick=()=>{
+  if(busy || mode===i) return;
+  mode=i; target=null; circuits=[]; nextCircuit=0;
+  for(const [j,control] of modes.entries()) {
+    control.setAttribute('aria-pressed',String(j===mode));
+    $(control.getAttribute('aria-controls')).hidden=j!==mode;
+  }
+  if(ready) status.textContent='';
+  clear(); updateButton();
+};
 function clear() {
   options.replaceChildren();
   pane.replaceChildren($('empty-preview').content.cloneNode(true));
@@ -55,13 +77,13 @@ function showRoute(route,label,button) {
   if(route.reverse) pane.append(el('p','Incluye tramos en sentido contrario al GPS original. Comprueba los sentidos de circulación.','warning'));
   mountTrack(trace,route.track,route.elevation);
 }
-function addRoute(route,index) {
-  const label=`Variante ${index+1}`, button=el('button',undefined,'row');
+function addRoute(route,label,select) {
+  const button=el('button',undefined,'row');
   button.append(el('strong',label),el('span',km(route.km)));
   button.setAttribute('aria-pressed','false');
   button.onclick=()=>showRoute(route,label,button);
   options.append(button);
-  if(index===0) button.click();
+  if(select) button.click();
 }
 form.onsubmit=async event=>{
   event.preventDefault(); if(busy || !ready) return;
@@ -69,7 +91,30 @@ form.onsubmit=async event=>{
   try {
     const {routes,missing,unknown}=await ask('places',$('message').value);
     status.textContent=unknown.length?`Puntos no reconocidos: ${unknown.join(', ')}.`:missing.length?`Sin enlace: ${missing.join('; ')}.`:routes.length===1?'1 variante disponible.':routes.length?`${routes.length} variantes disponibles.`:'Indica al menos dos nombres de la biblioteca.';
-    routes.forEach(addRoute);
+    routes.forEach((route,i)=>addRoute(route,`Variante ${i+1}`,i===0));
+  } catch(e) {status.textContent=e.message;}
+  finally {busy=false; updateButton();}
+};
+distanceForm.onsubmit=async event=>{
+  event.preventDefault(); if(busy || !ready) return;
+  const goal=distanceInput.valueAsNumber;
+  busy=true; updateButton();
+  try {
+    if(goal!==target) {
+      clear(); status.textContent='Buscando circuitos en tu navegador…';
+      circuits=await ask('distance',goal); target=goal; nextCircuit=0;
+    }
+    if(!circuits.length) {status.textContent='No hay un circuito compatible en la biblioteca publicada.'; return;}
+    if(nextCircuit>=circuits.length) return;
+    if(!circuits[0].near) {
+      circuits.forEach((route,i)=>addRoute(route,route.km<goal?'Por debajo del objetivo':'Por encima del objetivo',i===0));
+      nextCircuit=circuits.length;
+      status.textContent='No hay un circuito dentro del margen. Se muestran las distancias más cercanas encontradas.';
+    } else {
+      const route=circuits[nextCircuit++];
+      addRoute(route,`Circuito ${nextCircuit}`,true);
+      status.textContent=nextCircuit<circuits.length?'Pulsa «Generar otro track» para ver otra alternativa.':'No se han encontrado más alternativas.';
+    }
   } catch(e) {status.textContent=e.message;}
   finally {busy=false; updateButton();}
 };

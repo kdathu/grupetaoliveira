@@ -48,8 +48,12 @@ button:hover { background: var(--blue-soft); }
 button:disabled { opacity: .58; cursor: wait; }
 button.primary { border-color: var(--blue); color: white; background: var(--blue); }
 button.primary:hover { border-color: var(--blue-dark); background: var(--blue-dark); }
-:where(button, a, textarea):focus-visible, .elevation svg:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-#places-form .primary { width: 100%; }
+:where(button, a, textarea, input):focus-visible, .elevation svg:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.route-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; }
+.route-modes button { padding-inline: 5px; }
+.route-modes button[aria-pressed=true] { border-color: var(--blue); background: var(--blue-soft); }
+#distance-form input { display: block; width: min(100%, 8rem); margin: 7px 0 14px; padding: 8px 10px; border: 1px solid #bdc5d1; border-radius: 3px; color: var(--ink); background: white; font: inherit; }
+#places-form .primary, #distance-form .primary { width: 100%; }
 #status { margin: 12px 0 0; color: var(--muted); font-size: .87rem; }
 #status:empty { margin: 0; }
 #options:not(:empty) { margin-top: 12px; border-top: 1px solid var(--line); }
